@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#172b4d"><link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./icons/icon-192.png"><meta name="description" content="مدیریت فروش، انبار و تعمیرات لوازم خانگی">
+<title>بەڕێوەبردنی فرۆشتن و چاککردنەوە</title>
+<style>
+:root{--bg:#f3f6fb;--card:#fff;--ink:#172033;--muted:#6b7280;--line:#e5eaf1;--blue:#2457d6;--green:#13865b;--red:#c24141}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Tahoma,Arial,sans-serif}
+header{background:#172b4d;color:#fff;padding:22px 18px}header h1{font-size:20px;margin:0 0 7px}header p{margin:0;color:#d8e2f1;font-size:12px}
+main{max-width:1100px;margin:20px auto;padding:0 14px}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+button,.tab{border:0;border-radius:10px;padding:11px 14px;background:#e7edf8;color:#23324b;font:inherit;cursor:pointer}
+button.primary,.tab.active{background:var(--blue);color:#fff}button.danger{background:#fff0f0;color:var(--red)}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:16px;box-shadow:0 3px 12px #1b2b4510}
+.metric small{color:var(--muted)}.metric strong{display:block;font-size:23px;margin-top:8px}
+.panel{display:none}.panel.active{display:block}.section-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:18px 0 12px}
+h2{font-size:17px;margin:0}.muted{color:var(--muted);font-size:12px}
+form{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0}
+label{font-size:12px;color:#4b5563;display:block}input,select{width:100%;padding:11px;border:1px solid #d9e0ea;border-radius:9px;margin-top:6px;font:inherit;background:white}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:right;padding:11px 8px;border-bottom:1px solid var(--line)}th{color:var(--muted);font-weight:normal}
+.notice{background:#fff8e7;border:1px solid #f3dfad;padding:12px;border-radius:10px;font-size:12px;line-height:1.8;margin-bottom:14px}
+.pill{font-size:11px;background:#e9f7ef;color:var(--green);padding:4px 8px;border-radius:20px}
+.hide{display:none!important}
+@media(max-width:760px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}form{grid-template-columns:1fr 1fr}.section-head{align-items:flex-start;flex-direction:column}table{font-size:11px}th,td{padding:9px 5px}}
+@media(max-width:430px){form{grid-template-columns:1fr}.metric strong{font-size:19px}}
+</style></head>
+<body>
+<header><h1>بەڕێوەبردنی فرۆشتن و چاککردنەوە</h1><p>پنل مدیریت فروش، انبار و تعمیرات</p></header>
+<main>
+<div class="notice"><b>نسخه نمایشی:</b> اطلاعات فعلاً فقط در همین مرورگر ذخیره می‌شود و هنوز بین گوشی شما و صاحب‌کار همگام نیست. برای آنلاین‌سازی و ورود امن دو نفره، باید پایگاه داده و میزبانی را متصل کنیم.</div>
+<div class="tabs">
+<button class="tab active" data-tab="home">داشبورد</button><button class="tab" data-tab="inventory">انبار</button><button class="tab" data-tab="sales">ثبت فروش</button><button class="tab" data-tab="repairs">ثبت تعمیر</button><button class="tab" data-tab="reports">گزارش‌ها</button>
+</div>
+<section id="home" class="panel active">
+<div class="grid">
+<div class="card metric"><small>فروش امروز</small><strong id="todaySales">۰ تومان</strong></div>
+<div class="card metric"><small>درآمد تعمیرات امروز</small><strong id="todayRepairs">۰ تومان</strong></div>
+<div class="card metric"><small>تعداد کالاها</small><strong id="itemCount">۰</strong></div>
+<div class="card metric"><small>تعداد تعمیرات</small><strong id="repairCount">۰</strong></div>
+</div>
+<div class="card" style="margin-top:14px"><h2>آخرین فعالیت‌ها</h2><p class="muted">فروش‌ها و تعمیرات ثبت‌شده در این مرورگر</p><div id="recent">هنوز فعالیتی ثبت نشده است.</div></div>
+</section>
+<section id="inventory" class="panel">
+<div class="section-head"><div><h2>مدیریت انبار</h2><div class="muted">هر زمان خواستید کالا یا قطعه جدید اضافه کنید.</div></div></div>
+<div class="card"><form id="itemForm">
+<label>نام کالا / قطعه<input name="name" required placeholder="مثلاً پمپ لباسشویی"></label>
+<label>قیمت خرید (تومان)<input name="cost" type="number" min="0" required></label>
+<label>قیمت فروش (تومان)<input name="price" type="number" min="0" required></label>
+<label>موجودی اولیه<input name="qty" type="number" min="0" required></label>
+<label>دسته‌بندی<input name="category" placeholder="مثلاً لباسشویی"></label>
+<div style="display:flex;align-items:end"><button class="primary" type="submit">افزودن به انبار</button></div>
+</form></div>
+<div class="card" style="margin-top:12px;overflow:auto"><table><thead><tr><th>نام کالا</th><th>دسته</th><th>خرید</th><th>فروش</th><th>موجودی</th><th>عملیات</th></tr></thead><tbody id="inventoryRows"></tbody></table></div>
+</section>
+<section id="sales" class="panel">
+<div class="section-head"><div><h2>ثبت فروش</h2><div class="muted">با ثبت فروش، موجودی کالا خودکار کم می‌شود.</div></div></div>
+<div class="card"><form id="saleForm">
+<label>کالا<select name="item" id="saleItem" required></select></label>
+<label>تعداد<input name="qty" type="number" min="1" value="1" required></label>
+<label>قیمت فروش هر واحد (تومان)<input name="price" id="salePrice" type="number" min="0" required></label>
+<label>دریافتی نقدی (تومان)<input name="cash" type="number" min="0" value="0"></label>
+<label>کارت‌به‌کارت (تومان)<input name="transfer" type="number" min="0" value="0"></label>
+<label>کارتخوان (تومان)<input name="pos" type="number" min="0" value="0"></label>
+<label>توضیحات<input name="note" placeholder="توضیح اختیاری"></label>
+<div><button class="primary" type="submit">ثبت فروش</button></div>
+</form></div>
+<div class="card" style="margin-top:12px;overflow:auto"><table><thead><tr><th>تاریخ</th><th>کالا</th><th>تعداد</th><th>مبلغ کل</th><th>نقدی</th><th>کارت‌به‌کارت</th><th>کارتخوان</th><th>توضیحات</th><th>سود ناخالص</th><th>عملیات</th></tr></thead><tbody id="salesRows"></tbody></table></div>
+</section>
+<section id="repairs" class="panel">
+<div class="section-head"><div><h2>ثبت تعمیرات</h2><div class="muted">هزینه قطعات و دستمزد را جداگانه وارد کنید.</div></div></div>
+<div class="card"><form id="repairForm">
+<label>نوع دستگاه<input name="device" required placeholder="مثلاً جاروبرقی"></label>
+<label>شرح تعمیر<input name="detail" placeholder="مثلاً تعویض سیم‌جمع‌کن"></label>
+<label>هزینه قطعات (تومان)<input name="parts" type="number" min="0" value="0" required></label>
+<label>دستمزد (تومان)<input name="labor" type="number" min="0" value="0" required></label>
+<label>مبلغ دریافتی کل (تومان)<input name="paid" type="number" min="0" required></label>
+<label>دریافتی نقدی (تومان)<input name="cash" type="number" min="0" value="0"></label>
+<label>کارت‌به‌کارت (تومان)<input name="transfer" type="number" min="0" value="0"></label>
+<label>کارتخوان (تومان)<input name="pos" type="number" min="0" value="0"></label>
+<label>توضیحات<input name="note" placeholder="توضیح اختیاری"></label>
+<div style="display:flex;align-items:end"><button class="primary" type="submit">ثبت تعمیر</button></div>
+</form></div>
+<div class="card" style="margin-top:12px;overflow:auto"><table><thead><tr><th>تاریخ</th><th>دستگاه</th><th>شرح</th><th>قطعات</th><th>دستمزد</th><th>دریافتی</th><th>نقدی</th><th>کارت‌به‌کارت</th><th>کارتخوان</th><th>توضیحات</th><th>عملیات</th></tr></thead><tbody id="repairRows"></tbody></table></div>
+</section>
+<section id="reports" class="panel">
+<div class="grid">
+<div class="card metric"><small>کل فروش ثبت‌شده</small><strong id="allSales">۰</strong></div>
+<div class="card metric"><small>سود ناخالص فروش</small><strong id="salesProfit">۰</strong></div>
+<div class="card metric"><small>کل دریافتی تعمیرات</small><strong id="allRepairs">۰</strong></div>
+<div class="card metric"><small>سود تعمیرات پس از قطعات</small><strong id="repairProfit">۰</strong></div>
+</div>
+<div class="card" style="margin-top:14px"><h2>تفکیک عملکرد</h2><p id="summary" class="muted">با ثبت اطلاعات، گزارش اینجا نمایش داده می‌شود.</p></div>
+</section>
+</main>
+<script>
+const $=s=>document.querySelector(s), money=n=>Number(n||0).toLocaleString('fa-IR')+' تومان';
+let db=JSON.parse(localStorage.getItem('repairShopDemo')||'{"items":[],"sales":[],"repairs":[]}');
+function save(){localStorage.setItem('repairShopDemo',JSON.stringify(db));render()}
+function date(){return new Date().toLocaleString('fa-IR')}
+function todayKey(){return new Date().toDateString()}
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab,.panel').forEach(x=>x.classList.remove('active'));b.classList.add('active');$('#'+b.dataset.tab).classList.add('active');render()});
+$('#itemForm').onsubmit=e=>{e.preventDefault();let f=new FormData(e.target);db.items.push({id:Date.now(),name:f.get('name'),cost:+f.get('cost'),price:+f.get('price'),qty:+f.get('qty'),category:f.get('category')});e.target.reset();save()};
+$('#saleItem').onchange=()=>{let it=db.items.find(x=>x.id==$('#saleItem').value);$('#salePrice').value=it?it.price:0};
+$('#saleForm').onsubmit=e=>{e.preventDefault();let f=new FormData(e.target),it=db.items.find(x=>x.id==f.get('item')),q=+f.get('qty'),p=+f.get('price'),total=q*p,cash=+f.get('cash'),transfer=+f.get('transfer'),pos=+f.get('pos');if(!it||q>it.qty){alert('موجودی کافی نیست.');return}if(cash+transfer+pos!==total){alert('جمع نقدی، کارت‌به‌کارت و کارتخوان باید با مبلغ کل فروش برابر باشد.');return}it.qty-=q;db.sales.unshift({date:date(),day:todayKey(),name:it.name,itemId:it.id,qty:q,total,unitPrice:p,total,profit:q*(p-it.cost),cash,transfer,pos,note:f.get('note')});e.target.reset();render();save()};
+$('#repairForm').onsubmit=e=>{e.preventDefault();let f=new FormData(e.target),paid=+f.get('paid'),cash=+f.get('cash'),transfer=+f.get('transfer'),pos=+f.get('pos');if(cash+transfer+pos!==paid){alert('جمع نقدی، کارت‌به‌کارت و کارتخوان باید با مبلغ دریافتی کل برابر باشد.');return}db.repairs.unshift({date:date(),day:todayKey(),device:f.get('device'),detail:f.get('detail'),parts:+f.get('parts'),labor:+f.get('labor'),paid,cash,transfer,pos,note:f.get('note')});e.target.reset();save()};
+function rows(id,arr,fn){$(id).innerHTML=arr.length?arr.map(fn).join(''):'<tr><td colspan="8">موردی ثبت نشده است.</td></tr>'}
+function render(){
+ rows('#inventoryRows',db.items,x=>`<tr><td>${esc(x.name)}</td><td>${esc(x.category||'—')}</td><td>${money(x.cost)}</td><td>${money(x.price)}</td><td>${x.qty.toLocaleString('fa-IR')}</td><td><button type="button" onclick="editItem(${x.id})">ویرایش</button> <button type="button" class="danger" onclick="deleteItem(${x.id})">حذف</button></td></tr>`);
+ $('#saleItem').innerHTML=db.items.map(x=>`<option value="${x.id}">${esc(x.name)} (موجودی: ${x.qty})</option>`).join('')||'<option value="">ابتدا کالا اضافه کنید</option>';
+ rows('#salesRows',db.sales,(x,i)=>`<tr><td>${esc(x.date)}</td><td>${esc(x.name)}</td><td>${x.qty}</td><td>${money(x.total)}</td><td>${money(x.cash)}</td><td>${money(x.transfer)}</td><td>${money(x.pos)}</td><td>${esc(x.note||'—')}</td><td>${money(x.profit)}</td><td><button type="button" onclick="editSale(${i})">ویرایش</button> <button type="button" class="danger" onclick="deleteSale(${i})">حذف</button></td></tr>`);
+ rows('#repairRows',db.repairs,(x,i)=>`<tr><td>${esc(x.date)}</td><td>${esc(x.device)}</td><td>${esc(x.detail||'—')}</td><td>${money(x.parts)}</td><td>${money(x.labor)}</td><td>${money(x.paid)}</td><td>${money(x.cash)}</td><td>${money(x.transfer)}</td><td>${money(x.pos)}</td><td>${esc(x.note||'—')}</td><td><button type="button" onclick="editRepair(${i})">ویرایش</button> <button type="button" class="danger" onclick="deleteRepair(${i})">حذف</button></td></tr>`);
+ let ts=db.sales.filter(x=>x.day===todayKey()).reduce((a,x)=>a+x.total,0),tr=db.repairs.filter(x=>x.day===todayKey()).reduce((a,x)=>a+x.paid,0);
+ $('#todaySales').textContent=money(ts);$('#todayRepairs').textContent=money(tr);$('#itemCount').textContent=db.items.length.toLocaleString('fa-IR');$('#repairCount').textContent=db.repairs.filter(x=>x.day===todayKey()).length.toLocaleString('fa-IR');
+ let sales=db.sales.reduce((a,x)=>a+x.total,0),sp=db.sales.reduce((a,x)=>a+x.profit,0),rep=db.repairs.reduce((a,x)=>a+x.paid,0),rp=db.repairs.reduce((a,x)=>a+x.paid-x.parts,0);
+ $('#allSales').textContent=money(sales);$('#salesProfit').textContent=money(sp);$('#allRepairs').textContent=money(rep);$('#repairProfit').textContent=money(rp);
+ $('#summary').textContent=`فروش: ${money(sales)} | سود ناخالص فروش: ${money(sp)} | دریافتی تعمیرات: ${money(rep)} | مانده تعمیرات پس از کسر قطعات ثبت‌شده: ${money(rp)}`;
+ let rec=[...db.sales.slice(0,4).map(x=>'فروش '+x.name+' — '+money(x.total)),...db.repairs.slice(0,4).map(x=>'تعمیر '+x.device+' — '+money(x.paid))];$('#recent').innerHTML=rec.length?rec.map(x=>`<p class="muted">${esc(x)}</p>`).join(''):'هنوز فعالیتی ثبت نشده است.';
+}
+function editItem(id){
+ const x=db.items.find(v=>v.id===id);if(!x)return;
+ const name=prompt('نام کالا / قطعه:',x.name);if(name===null)return;if(!name.trim()){alert('نام کالا نمی‌تواند خالی باشد.');return;}
+ const cost=prompt('قیمت خرید:',x.cost);if(cost===null)return;
+ const price=prompt('قیمت فروش:',x.price);if(price===null)return;
+ const qty=prompt('موجودی:',x.qty);if(qty===null)return;
+ const category=prompt('دسته‌بندی:',x.category||'');if(category===null)return;
+ if([cost,price,qty].some(v=>v.trim()===''||!Number.isFinite(Number(v))||Number(v)<0)){alert('مقادیر عددی باید صفر یا بیشتر باشند.');return;}
+ x.name=name.trim();x.cost=Number(cost);x.price=Number(price);x.qty=Number(qty);x.category=category.trim();save();
+}
+function deleteItem(id){
+ const x=db.items.find(v=>v.id===id);if(!x)return;
+ if(db.sales.some(s=>s.itemId===id||s.name===x.name)){alert('برای این کالا فروش ثبت شده است. ابتدا فروش‌های مرتبط را حذف کنید.');return;}
+ if(!confirm('کالای «'+x.name+'» حذف شود؟'))return;
+ db.items=db.items.filter(v=>v.id!==id);save();
+}
+function deleteSale(i){
+ const x=db.sales[i];if(!x)return;
+ if(!confirm('این فروش حذف شود؟ موجودی کالا به انبار برمی‌گردد.'))return;
+ const item=db.items.find(v=>v.id===x.itemId)||db.items.find(v=>v.name===x.name);
+ if(item)item.qty+=Number(x.qty||0);
+ db.sales.splice(i,1);save();
+}
+function editSale(i){
+ const x=db.sales[i];if(!x)return;
+ const item=db.items.find(v=>v.id===x.itemId)||db.items.find(v=>v.name===x.name);
+ if(!item){alert('کالای مرتبط با این فروش در انبار پیدا نشد؛ امکان ویرایش این فروش وجود ندارد.');return;}
+ const qty=prompt('تعداد:',x.qty);if(qty===null)return;
+ const price=prompt('قیمت فروش هر واحد:',x.unitPrice??Math.round(x.total/x.qty));if(price===null)return;
+ const cash=prompt('دریافتی نقدی:',x.cash);if(cash===null)return;
+ const transfer=prompt('کارت‌به‌کارت:',x.transfer);if(transfer===null)return;
+ const pos=prompt('کارتخوان:',x.pos);if(pos===null)return;
+ const note=prompt('توضیحات:',x.note||'');if(note===null)return;
+ const q=Number(qty),p=Number(price),c=Number(cash),t=Number(transfer),po=Number(pos),total=q*p;
+ if(![q,p,c,t,po].every(Number.isFinite)||q<1||p<0||c<0||t<0||po<0){alert('مقادیر واردشده معتبر نیستند.');return;}
+ const available=item.qty+Number(x.qty||0);if(q>available){alert('موجودی کافی نیست. موجودی قابل استفاده: '+available);return;}
+ if(c+t+po!==total){alert('جمع روش‌های پرداخت باید با مبلغ کل فروش برابر باشد.');return;}
+ item.qty=available-q;x.qty=q;x.unitPrice=p;x.total=total;x.cash=c;x.transfer=t;x.pos=po;x.note=note;x.profit=q*(p-item.cost);save();
+}
+function editRepair(i){
+ const x=db.repairs[i];if(!x)return;
+ const ask=(label,value)=>prompt(label,value??'');
+ const device=ask('نوع دستگاه:',x.device);if(device===null)return;
+ const detail=ask('شرح تعمیر:',x.detail);if(detail===null)return;
+ const parts=ask('هزینه قطعات:',x.parts);if(parts===null)return;
+ const labor=ask('دستمزد:',x.labor);if(labor===null)return;
+ const paid=ask('مبلغ دریافتی کل:',x.paid);if(paid===null)return;
+ const cash=ask('دریافتی نقدی:',x.cash);if(cash===null)return;
+ const transfer=ask('کارت‌به‌کارت:',x.transfer);if(transfer===null)return;
+ const pos=ask('کارتخوان:',x.pos);if(pos===null)return;
+ const note=ask('توضیحات:',x.note);if(note===null)return;
+ const nums=[parts,labor,paid,cash,transfer,pos].map(Number);
+ if(!device.trim()||nums.some(v=>!Number.isFinite(v)||v<0)){alert('اطلاعات واردشده معتبر نیست.');return;}
+ const [pa,la,pi,ca,tr,po]=nums;if(ca+tr+po!==pi){alert('جمع روش‌های پرداخت باید با مبلغ دریافتی کل برابر باشد.');return;}
+ Object.assign(x,{device:device.trim(),detail,parts:pa,labor:la,paid:pi,cash:ca,transfer:tr,pos:po,note});save();
+}
+function deleteRepair(i){if(!db.repairs[i])return;if(!confirm('این تعمیر حذف شود؟'))return;db.repairs.splice(i,1);save();}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+render();
+</script><script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(console.error));
+}
+</script></body></html>
