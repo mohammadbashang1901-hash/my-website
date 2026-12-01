@@ -1,84 +1,93 @@
-<!DOCTYPE html>
-<html lang="fa" dir="rtl">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#142d50">
-<title>بەڕێوەبردنی فرۆشتن و چاککردنەوە</title>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<style>
-*{box-sizing:border-box}body{margin:0;background:#f1f4f8;color:#18283d;font-family:Tahoma,Arial,sans-serif}
-header{background:#142d50;color:white;text-align:center;padding:18px}nav{display:flex;flex-wrap:wrap;gap:6px;padding:10px;background:white;position:sticky;top:0}
-button{border:0;border-radius:8px;padding:11px 14px;background:#173b67;color:white;font:14px Tahoma;cursor:pointer}
-nav button{flex:1;min-width:75px}.gray{background:#718096}.red{background:#b83232}
-main{max-width:950px;margin:auto;padding:12px}.card{background:white;border-radius:12px;padding:15px;margin-bottom:13px;box-shadow:0 2px 8px #0001}
-h3{margin:0 0 14px;color:#173b67}input,select,textarea{width:100%;padding:12px;margin:6px 0 12px;border:1px solid #ccd5e0;border-radius:8px;font:14px Tahoma}
-label{font-size:13px;font-weight:bold}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:9px}
-.stat{background:#eaf1fa;border-radius:10px;padding:13px;text-align:center;font-size:13px}.stat b{display:block;font-size:18px;margin-top:8px;color:#173b67}
-.tablewrap{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:12px;min-width:480px}th,td{padding:9px 6px;border-bottom:1px solid #e5eaf0;text-align:right}
-.actions{display:flex;gap:5px;flex-wrap:wrap}.actions button{font-size:12px;padding:7px 9px}.hidden{display:none!important}
-</style>
-</head>
-<body>
-<header><h2>بەڕێوەبردنی فرۆشتن و چاککردنەوە</h2>مدیریت فروش و تعمیرات</header>
-<section id="login" class="card" style="max-width:420px;margin:35px auto">
-<h3>ورود به برنامه</h3><label>ایمیل</label><input id="email" type="email">
-<label>رمز عبور</label><input id="password" type="password">
-<button style="width:100%" onclick="login()">ورود</button><p id="loginMsg"></p>
-</section>
-<div id="app" class="hidden">
-<nav>
-<button onclick="page('home')">داشبورد</button><button onclick="page('items')">انبار</button><button onclick="page('sales')">فروش</button><button onclick="page('repairs')">تعمیرات</button><button onclick="page('reports')">گزارش‌ها</button><button class="gray" onclick="logout()">خروج</button>
-</nav>
-<main>
-<section id="home" class="view"><div class="card"><h3>داشبورد</h3><div class="grid">
-<div class="stat">کالاها<b id="ci">۰</b></div><div class="stat">فروش‌ها<b id="cs">۰</b></div><div class="stat">تعمیرات<b id="cr">۰</b></div><div class="stat">موجودی<b id="cq">۰</b></div>
-</div></div><div class="card"><h3>وضعیت اتصال</h3><p id="status">در حال بررسی</p></div></section>
-<section id="items" class="view hidden"><div class="card"><h3>ثبت کالا</h3><input id="iid" type="hidden">
-<label>نام کالا</label><input id="iname"><label>دسته‌بندی</label><input id="icat">
-<label>قیمت خرید</label><input id="icost" type="number" min="0"><label>قیمت فروش</label><input id="iprice" type="number" min="0">
-<label>تعداد</label><input id="iqty" type="number" min="0"><button onclick="saveItem()">ذخیره کالا</button><button class="gray" onclick="clearItem()">پاک‌کردن فرم</button></div>
-<div class="card"><h3>فهرست کالاها</h3><div class="tablewrap"><table><thead><tr><th>نام</th><th>خرید</th><th>فروش</th><th>تعداد</th><th>عملیات</th></tr></thead><tbody id="ilist"></tbody></table></div></div></section>
-<section id="sales" class="view hidden"><div class="card"><h3>ثبت فروش</h3>
-<label>کالا</label><select id="sitem"></select><label>تعداد</label><input id="sqty" type="number" min="1" value="1">
-<label>قیمت هر عدد</label><input id="sprice" type="number" min="0"><label>نقدی</label><input id="scash" type="number" min="0" value="0">
-<label>کارت به کارت</label><input id="stransfer" type="number" min="0" value="0"><label>کارت‌خوان</label><input id="spos" type="number" min="0" value="0">
-<label>توضیحات</label><textarea id="snote"></textarea><button onclick="saveSale()">ثبت فروش</button></div>
-<div class="card"><h3>فروش‌ها</h3><div class="tablewrap"><table><thead><tr><th>کالا</th><th>تعداد</th><th>مبلغ</th><th>عملیات</th></tr></thead><tbody id="slist"></tbody></table></div></div></section>
-<section id="repairs" class="view hidden"><div class="card"><h3>ثبت تعمیر</h3><input id="rid" type="hidden">
-<label>نام دستگاه</label><input id="rdevice"><label>شرح تعمیر</label><textarea id="rdetail"></textarea>
-<label>هزینه قطعات</label><input id="rparts" type="number" min="0" value="0"><label>دستمزد</label><input id="rlabor" type="number" min="0" value="0">
-<label>مبلغ دریافتی</label><input id="rpaid" type="number" min="0" value="0"><label>نقدی</label><input id="rcash" type="number" min="0" value="0">
-<label>کارت به کارت</label><input id="rtransfer" type="number" min="0" value="0"><label>کارت‌خوان</label><input id="rpos" type="number" min="0" value="0">
-<label>توضیحات</label><textarea id="rnote"></textarea><button onclick="saveRepair()">ذخیره تعمیر</button><button class="gray" onclick="clearRepair()">پاک‌کردن فرم</button></div>
-<div class="card"><h3>تعمیرات</h3><div class="tablewrap"><table><thead><tr><th>دستگاه</th><th>قطعات</th><th>دستمزد</th><th>دریافتی</th><th>عملیات</th></tr></thead><tbody id="rlist"></tbody></table></div></div></section>
-<section id="reports" class="view hidden"><div class="card"><h3>گزارش مالی</h3><div class="grid">
-<div class="stat">فروش کالا<b id="rsales">۰</b></div><div class="stat">درآمد تعمیرات<b id="rincome">۰</b></div><div class="stat">هزینه قطعات تعمیر<b id="rparts">۰</b></div><div class="stat">سود فروش<b id="rprofit">۰</b></div><div class="stat">دستمزد تعمیر<b id="rlabor">۰</b></div></div></div></section>
-</main></div>
 <script>
 const URL='https://tlhxrtwrzkzgcrtrbcpv.supabase.co';
 const KEY='sb_publishable_4hjK4bUJXfZ-EHIZj9lexQ_XSbzlovO';
-const db=window.supabase.createClient(URL,KEY);
-let items=[],sales=[],repairs=[];
-const $=id=>document.getElementById(id),v=id=>Number($(id).value||0),fmt=x=>Number(x||0).toLocaleString('fa-IR');
+let db, items=[], sales=[], repairs=[];
+const $=id=>document.getElementById(id), v=id=>Number($(id).value||0), fmt=x=>Number(x||0).toLocaleString('fa-IR');
 const safe=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function showLoginMessage(msg){$('loginMsg').textContent=msg}
+async function loadSupabase(){
+  if(window.supabase?.createClient) return;
+  showLoginMessage('در حال آماده‌سازی اتصال...');
+  const sources=[
+    'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2',
+    'https://unpkg.com/@supabase/supabase-js@2'
+  ];
+  let lastError;
+  for(const src of sources){
+    try{
+      await new Promise((resolve,reject)=>{
+        const s=document.createElement('script');
+        s.src=src; s.onload=resolve; s.onerror=()=>reject(new Error('بارگذاری کتابخانه ناموفق بود'));
+        document.head.appendChild(s);
+      });
+      if(window.supabase?.createClient) return;
+    }catch(e){lastError=e}
+  }
+  throw lastError||new Error('کتابخانه Supabase در دسترس نیست؛ اینترنت یا فیلترشکن را بررسی کن.');
+}
+async function init(){
+  try{
+    await loadSupabase();
+    db=window.supabase.createClient(URL,KEY);
+    const {data,error}=await db.auth.getSession();
+    if(error) throw error;
+    if(data.session) await start();
+    else showLoginMessage('آماده ورود');
+    db.auth.onAuthStateChange((event)=>{
+      if(event==='SIGNED_OUT'){
+        $('app').classList.add('hidden');
+        $('login').classList.remove('hidden');
+      }
+    });
+  }catch(e){
+    showLoginMessage('خطا در اتصال: '+(e.message||e));
+  }
+}
 function page(id){document.querySelectorAll('.view').forEach(x=>x.classList.add('hidden'));$(id).classList.remove('hidden')}
-async function login(){ $('loginMsg').textContent='در حال ورود...';let {error}=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error){$('loginMsg').textContent=error.message;return}await start()}
-async function logout(){await db.auth.signOut();$('app').classList.add('hidden');$('login').classList.remove('hidden')}
-async function start(){$('login').classList.add('hidden');$('app').classList.remove('hidden');await load();db.channel('shop-live').on('postgres_changes',{event:'*',schema:'public',table:'shop_items'},load).on('postgres_changes',{event:'*',schema:'public',table:'shop_sales'},load).on('postgres_changes',{event:'*',schema:'public',table:'shop_repairs'},load).subscribe()}
+async function login(){
+  const email=$('email').value.trim(), password=$('password').value;
+  if(!email||!password){showLoginMessage('ایمیل و رمز عبور را وارد کن.');return}
+  showLoginMessage('در حال ورود...');
+  try{
+    await loadSupabase();
+    if(!db) db=window.supabase.createClient(URL,KEY);
+    const {error}=await db.auth.signInWithPassword({email,password});
+    if(error){showLoginMessage('خطای ورود: '+error.message);return}
+    showLoginMessage('');
+    await start();
+  }catch(e){showLoginMessage('خطا: '+(e.message||e))}
+}
+async function logout(){if(db)await db.auth.signOut();$('app').classList.add('hidden');$('login').classList.remove('hidden')}
+async function start(){
+  $('login').classList.add('hidden');$('app').classList.remove('hidden');
+  await load();
+  if(!window._shopChannel){
+    window._shopChannel=db.channel('shop-live')
+      .on('postgres_changes',{event:'*',schema:'public',table:'shop_items'},load)
+      .on('postgres_changes',{event:'*',schema:'public',table:'shop_sales'},load)
+      .on('postgres_changes',{event:'*',schema:'public',table:'shop_repairs'},load)
+      .subscribe();
+  }
+}
 async function load(){
- let a=await Promise.all([db.from('shop_items').select('*').order('created_at',{ascending:false}),db.from('shop_sales').select('*').order('created_at',{ascending:false}),db.from('shop_repairs').select('*').order('created_at',{ascending:false})]);
- if(a.some(x=>x.error)){$('status').textContent='خطا: '+a.find(x=>x.error).error.message;return}
- items=a[0].data||[];sales=a[1].data||[];repairs=a[2].data||[];$('status').textContent='اتصال برقرار است';render()
+  const a=await Promise.all([
+    db.from('shop_items').select('*').order('created_at',{ascending:false}),
+    db.from('shop_sales').select('*').order('created_at',{ascending:false}),
+    db.from('shop_repairs').select('*').order('created_at',{ascending:false})
+  ]);
+  const bad=a.find(x=>x.error);
+  if(bad){$('status').textContent='خطا در دریافت اطلاعات: '+bad.error.message;return}
+  items=a[0].data||[];sales=a[1].data||[];repairs=a[2].data||[];
+  $('status').textContent='اتصال برقرار است';render();
 }
 function render(){
- $('ilist').innerHTML=items.map(x=>`<tr><td>${safe(x.name)}</td><td>${fmt(x.cost)}</td><td>${fmt(x.price)}</td><td>${fmt(x.qty)}</td><td><div class="actions"><button onclick="editItem('${x.id}')">ویرایش</button><button class="red" onclick="delItem('${x.id}')">حذف</button></div></td></tr>`).join('');
- $('sitem').innerHTML='<option value="">انتخاب کالا</option>'+items.map(x=>`<option value="${x.id}">${safe(x.name)} (موجودی ${fmt(x.qty)})</option>`).join('');
- $('slist').innerHTML=sales.map(x=>`<tr><td>${safe(x.item_name)}</td><td>${fmt(x.qty)}</td><td>${fmt(x.total)}</td><td><button class="red" onclick="delSale('${x.id}')">حذف</button></td></tr>`).join('');
- $('rlist').innerHTML=repairs.map(x=>`<tr><td>${safe(x.device)}</td><td>${fmt(x.parts)}</td><td>${fmt(x.labor)}</td><td>${fmt(x.paid)}</td><td><div class="actions"><button onclick="editRepair('${x.id}')">ویرایش</button><button class="red" onclick="delRepair('${x.id}')">حذف</button></div></td></tr>`).join('');
- $('ci').textContent=fmt(items.length);$('cs').textContent=fmt(sales.length);$('cr').textContent=fmt(repairs.length);$('cq').textContent=fmt(items.reduce((s,x)=>s+Number(x.qty||0),0));
- $('rsales').textContent=fmt(sales.reduce((s,x)=>s+Number(x.total||0),0));$('rprofit').textContent=fmt(sales.reduce((s,x)=>s+Number(x.profit||0),0));
- $('rincome').textContent=fmt(repairs.reduce((s,x)=>s+Number(x.paid||0),0));$('rparts').textContent=fmt(repairs.reduce((s,x)=>s+Number(x.parts||0),0));$('rlabor').textContent=fmt(repairs.reduce((s,x)=>s+Number(x.labor||0),0));
+  $('ilist').innerHTML=items.map(x=>`<tr><td>${safe(x.name)}</td><td>${fmt(x.cost)}</td><td>${fmt(x.price)}</td><td>${fmt(x.qty)}</td><td><div class="actions"><button onclick="editItem('${x.id}')">ویرایش</button><button class="red" onclick="delItem('${x.id}')">حذف</button></div></td></tr>`).join('');
+  $('sitem').innerHTML='<option value="">انتخاب کالا</option>'+items.map(x=>`<option value="${x.id}">${safe(x.name)} (موجودی ${fmt(x.qty)})</option>`).join('');
+  $('slist').innerHTML=sales.map(x=>`<tr><td>${safe(x.item_name)}</td><td>${fmt(x.qty)}</td><td>${fmt(x.total)}</td><td><button class="red" onclick="delSale('${x.id}')">حذف</button></td></tr>`).join('');
+  $('rlist').innerHTML=repairs.map(x=>`<tr><td>${safe(x.device)}</td><td>${fmt(x.parts)}</td><td>${fmt(x.labor)}</td><td>${fmt(x.paid)}</td><td><div class="actions"><button onclick="editRepair('${x.id}')">ویرایش</button><button class="red" onclick="delRepair('${x.id}')">حذف</button></div></td></tr>`).join('');
+  $('ci').textContent=fmt(items.length);$('cs').textContent=fmt(sales.length);$('cr').textContent=fmt(repairs.length);$('cq').textContent=fmt(items.reduce((s,x)=>s+Number(x.qty||0),0));
+  $('rsales').textContent=fmt(sales.reduce((s,x)=>s+Number(x.total||0),0));$('rprofit').textContent=fmt(sales.reduce((s,x)=>s+Number(x.profit||0),0));
+  $('rincome').textContent=fmt(repairs.reduce((s,x)=>s+Number(x.paid||0),0));$('rparts').textContent=fmt(repairs.reduce((s,x)=>s+Number(x.parts||0),0));$('rlabor').textContent=fmt(repairs.reduce((s,x)=>s+Number(x.labor||0),0));
 }
 function clearItem(){['iid','iname','icat','icost','iprice','iqty'].forEach(x=>$(x).value='')}
 function editItem(id){let x=items.find(a=>a.id===id);if(!x)return;$('iid').value=x.id;$('iname').value=x.name;$('icat').value=x.category||'';$('icost').value=x.cost;$('iprice').value=x.price;$('iqty').value=x.qty;page('items')}
@@ -102,8 +111,5 @@ async function saveRepair(){
  let r=id?await db.from('shop_repairs').update(d).eq('id',id):await db.from('shop_repairs').insert(d);if(r.error){alert(r.error.message);return}clearRepair();await load();alert('تعمیر ذخیره شد')
 }
 async function delRepair(id){if(!confirm('تعمیر حذف شود؟'))return;let {error}=await db.from('shop_repairs').delete().eq('id',id);if(error){alert(error.message);return}await load()}
-db.auth.getSession().then(({data})=>{if(data.session)start()});
-db.auth.onAuthStateChange((event)=>{if(event==='SIGNED_OUT'){$('app').classList.add('hidden');$('login').classList.remove('hidden')}});
+init();
 </script>
-</body>
-</html>
